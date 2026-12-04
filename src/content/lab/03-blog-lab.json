@@ -4,6 +4,7 @@
   "featured": true,
   "order": 3,
   "url": "https://blog.aibuildon.com",
+  "repoUrl": "https://github.com/wuyexiong/blog-aibuildon",
   "domain": "blog.aibuildon.com",
   "stack": ["Astro 6", "MDX", "Expressive Code", "KaTeX", "Pagefind", "Giscus"],
   "metrics": {

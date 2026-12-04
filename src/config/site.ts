@@ -33,9 +33,9 @@ export const SITE_CONFIG = {
    */
   giscus: {
     repo: 'wuyexiong/blog-aibuildon' as `${string}/${string}`,
-    repoId: '',
+    repoId: 'R_kgDOWHCaEA',
     category: 'Announcements',
-    categoryId: '',
+    categoryId: 'DIC_kwDOWHCaEM4DMqup',
     mapping: 'pathname',
     reactionsEnabled: '1',
     emitMetadata: '0',
