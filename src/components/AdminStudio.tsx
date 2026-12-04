@@ -7,6 +7,7 @@ import {
   FolderOpen,
   Globe,
   Loader2,
+  LogOut,
   PenLine,
   Send,
   Sparkles,
@@ -22,6 +23,7 @@ import {
 
 interface AdminStatus {
   mode: 'local' | 'github';
+  authMethod?: 'localhost' | 'secret-cookie' | 'cf-access';
   userEmail: string;
   repo: string;
   branch: string;
@@ -507,6 +509,20 @@ export default function AdminStudio() {
             {saving ? <Loader2 size={13} class="animate-spin" /> : <Send size={13} />}
             <span>{form.draft ? '保存草稿' : '发布上线'}</span>
           </button>
+
+          {status?.authMethod === 'secret-cookie' && (
+            <button
+              type="button"
+              title="退出当前设备登录态"
+              onClick={async () => {
+                await fetch('/api/admin/logout', { method: 'POST' }).catch(() => {});
+                window.location.reload();
+              }}
+              class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition cursor-pointer"
+            >
+              <LogOut size={13} />
+            </button>
+          )}
         </div>
       </div>
 

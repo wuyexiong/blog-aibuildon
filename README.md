@@ -188,26 +188,23 @@ npm run new:note prompt-json-tip "降低小模型 JSON 格式幻觉的一个小�
 * 点击「发布上线 / 保存草稿」会**直接写入本机 `src/content/` 目录**，与本地命令行/编辑器 100% 互通。
 * 如需在本地使用「✨ 一键 AI 翻译英文版」，复制 [`.env.example`](./.env.example) 为 `.dev.vars`，填入 `GEMINI_API_KEY`（或 `LLM_API_KEY`）即可。
 
-### 2. 线上模式（手机随时随地发文 · 零信任门禁保护）
-所有公开页面（`/`、`/posts/*`、`/notes/*`）依然 **100% 走 Static Assets 免配额直出**；仅 `/admin*` 与 `/api/admin/*` 经过 Hono Worker 零信任网关。只需一次性配置以下 Worker 密钥：
+### 2. 线上模式（手机随时随地发文 · 免绑信用卡加密门禁）
+所有公开页面（`/`、`/posts/*`、`/notes/*`）依然 **100% 走 Static Assets 免配额直出**；仅 `/admin*` 与 `/api/admin/*` 经过 Hono Worker 安全网关。**完全无需绑信用卡开通 Zero Trust**，只需在项目终端配置以下密钥：
 
-1. **开启 Cloudflare Zero Trust Access 门禁**（复用你现有的 Zero Trust 团队域名）：
-   * 在 Cloudflare Zero Trust -> **Access -> Applications** 新建 **Self-hosted** 应用，保护路径填：
-     * Domain: `blog.aibuildon.com`，Path: `admin`（建议同时加一条 Path: `api/admin` 或不填 Path 保护两个路径，Session Duration 建议设为 `1 month` 方便手机免重复验证）。
-   * 终端写入门禁密钥（未配置前线上访问 `/admin` 会自动 Fail-Closed 返回 401 拦截）：
-     ```bash
-     npx wrangler secret put CF_ACCESS_TEAM_DOMAIN
-     npx wrangler secret put CF_ACCESS_AUD
-     ```
+1. **设置 `/admin` 专属管理口令（推荐 16 位以上强密码）**：
+   ```bash
+   npx wrangler secret put ADMIN_SECRET
+   ```
+   * 手机打开 `https://blog.aibuildon.com/admin` 输入一次口令后，服务端通过常量时间比对并签发 **30 天有效的 `__Host-aib_admin`（`HttpOnly; Secure; SameSite=Strict` + `HMAC-SHA256` 签名）加密 Cookie**，内置防爆破锁定（连续输错 5 次锁定 15 分钟）与跨站 CSRF 拦截。
 2. **配置 GitHub 仓库写入 Token**：
    * 在 GitHub `Settings -> Developer settings -> Personal access tokens -> Fine-grained tokens` 创建 Token，**Repository access** 仅勾选 `wuyexiong/blog-aibuildon`，**Repository permissions** 将 `Contents` 设为 `Read and write`。
    * 终端写入：
      ```bash
      npx wrangler secret put GITHUB_TOKEN
      ```
-3. **配置 AI 翻译密钥（可选，二选一）**：
+3. **配置 AI 翻译密钥（可选，随时可补配）**：
    ```bash
-   # 方案 1：使用 Google AI Studio 免费 Gemini Key
+   # 方案 1：使用 Google AI Studio 免费 Gemini Key（免绑卡）
    npx wrangler secret put GEMINI_API_KEY
 
    # 方案 2：或使用 DeepSeek / OpenAI 兼容接口
