@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "blog-aibuildon",
+  "main": "src/worker/index.ts",
   "compatibility_date": "2026-11-29",
   "workers_dev": false,
   "routes": [
@@ -9,12 +10,23 @@
       "custom_domain": true
     }
   ],
-  // 100% Static Assets mode: zero Worker invocations, 0ms CPU, unlimited free edge reads (< 20,000 files cap)
+  // AGENTS.md Rule #1: 100% of public pages served free via Static Assets (0 Worker CPU/quota);
+  // ONLY /admin* and /api/admin/* invoke the Zero-Trust Hono Worker gateway.
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/admin",
+      "/admin/*",
+      "/api/admin/*"
+    ]
   },
   "observability": {
     "enabled": true
+  },
+  "vars": {
+    "GITHUB_REPOSITORY": "wuyexiong/blog-aibuildon",
+    "GITHUB_BRANCH": "main"
   }
 }

@@ -6,6 +6,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import { viteDevAdminPlugin } from './src/lib/vite-dev-admin';
 
 export default defineConfig({
   site: 'https://blog.aibuildon.com',
@@ -43,7 +44,7 @@ export default defineConfig({
     mdx(),
     preact(),
     sitemap({
-      filter: (page) => !page.endsWith('.md'),
+      filter: (page) => !page.endsWith('.md') && !page.includes('/admin'),
       i18n: {
         defaultLocale: 'zh',
         locales: {
@@ -65,6 +66,6 @@ export default defineConfig({
     },
   },
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), viteDevAdminPlugin()],
   },
 });

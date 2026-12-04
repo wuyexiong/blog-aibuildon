@@ -176,3 +176,43 @@ npm run new:note prompt-json-tip "降低小模型 JSON 格式幻觉的一个小�
 ### 4. 大体积图片 / 演示视频存放建议
 * 普通文章配图、架构 SVG 直接放在 `public/` 或仓库内即可。
 * 如果有几 MB ~ 几十 MB 的 AI 演示录屏（`.mp4` / `.webm`），建议上传至 **Cloudflare R2**（免费 10GB 存储 + **$0 流量出口费**），通过自定义域名外链引入，避免撑大 Git 仓库体积。
+
+---
+
+## 五、 `/admin` 手机/电脑双模写作台与 AI 翻译配置
+
+博客内置了自适应手机与桌面的 **`/admin` 写作工作台**（支持写随手小记、写深度长文、加载修改旧文、草稿自动防丢、以及 **「✨ 一键 AI 翻译生成英文版」** 原子双语提交）。
+
+### 1. 本地模式（零配置开箱即用）
+启动 `npm run dev` 后直接打开 `http://localhost:4321/admin`：
+* 点击「发布上线 / 保存草稿」会**直接写入本机 `src/content/` 目录**，与本地命令行/编辑器 100% 互通。
+* 如需在本地使用「✨ 一键 AI 翻译英文版」，复制 [`.env.example`](./.env.example) 为 `.dev.vars`，填入 `GEMINI_API_KEY`（或 `LLM_API_KEY`）即可。
+
+### 2. 线上模式（手机随时随地发文 · 零信任门禁保护）
+所有公开页面（`/`、`/posts/*`、`/notes/*`）依然 **100% 走 Static Assets 免配额直出**；仅 `/admin*` 与 `/api/admin/*` 经过 Hono Worker 零信任网关。只需一次性配置以下 Worker 密钥：
+
+1. **开启 Cloudflare Zero Trust Access 门禁**（复用你现有的 Zero Trust 团队域名）：
+   * 在 Cloudflare Zero Trust -> **Access -> Applications** 新建 **Self-hosted** 应用，保护路径填：
+     * Domain: `blog.aibuildon.com`，Path: `admin`（建议同时加一条 Path: `api/admin` 或不填 Path 保护两个路径，Session Duration 建议设为 `1 month` 方便手机免重复验证）。
+   * 终端写入门禁密钥（未配置前线上访问 `/admin` 会自动 Fail-Closed 返回 401 拦截）：
+     ```bash
+     npx wrangler secret put CF_ACCESS_TEAM_DOMAIN
+     npx wrangler secret put CF_ACCESS_AUD
+     ```
+2. **配置 GitHub 仓库写入 Token**：
+   * 在 GitHub `Settings -> Developer settings -> Personal access tokens -> Fine-grained tokens` 创建 Token，**Repository access** 仅勾选 `wuyexiong/blog-aibuildon`，**Repository permissions** 将 `Contents` 设为 `Read and write`。
+   * 终端写入：
+     ```bash
+     npx wrangler secret put GITHUB_TOKEN
+     ```
+3. **配置 AI 翻译密钥（可选，二选一）**：
+   ```bash
+   # 方案 1：使用 Google AI Studio 免费 Gemini Key
+   npx wrangler secret put GEMINI_API_KEY
+
+   # 方案 2：或使用 DeepSeek / OpenAI 兼容接口
+   npx wrangler secret put LLM_API_KEY
+   ```
+
+> **日常协同小贴士**：如果你白天在外面用手机 `https://blog.aibuildon.com/admin` 发了随手小记（已自动 Commit 到 GitHub `main` 并触发 Actions 部署），晚上回到电脑前本地写文章前顺手执行一次 `git pull` 即可同步最新文章。
+

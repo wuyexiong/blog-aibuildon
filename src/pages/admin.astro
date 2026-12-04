@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AdminStudio from '../components/AdminStudio';
+---
+
+<BaseLayout locale="zh" title="写作工作台 · Admin Studio" noindex={true}>
+  <AdminStudio client:load />
+</BaseLayout>
