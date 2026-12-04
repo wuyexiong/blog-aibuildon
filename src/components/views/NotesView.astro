@@ -1,0 +1,66 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { localePath, type Locale } from '../../i18n/config';
+import { getMessages } from '../../i18n/ui';
+import { formatIsoDate, getNotesByLocale } from '../../lib/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = getMessages(locale);
+const notes = await getNotesByLocale(locale);
+const renderedNotes = await Promise.all(
+  notes.map(async (item) => {
+    const { Content } = await render(item.entry);
+    return { ...item, Content };
+  })
+);
+---
+
+<BaseLayout locale={locale} title={s.navNotes} description={s.notesHeroDesc}>
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 pt-9 pb-6">
+    <header class="mb-8">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+        {s.notesHeroTitle}
+      </h1>
+      <p class="mt-2 text-sm text-[var(--text-secondary)]">
+        {s.notesHeroDesc}
+      </p>
+    </header>
+
+    <div class="flex flex-col gap-6">
+      {renderedNotes.map(({ entry, slug, Content }) => (
+        <article class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <time
+              datetime={entry.data.pubDate.toISOString()}
+              class="mono tabular-nums text-xs text-[var(--text-muted)]"
+            >
+              {formatIsoDate(entry.data.pubDate)}
+            </time>
+            <div class="flex gap-1.5">
+              {entry.data.tags.map((tag) => (
+                <span class="mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <a href={localePath(locale, `/notes/${slug}`)} class="hover:underline underline-offset-4">
+            <h2 class="text-lg font-bold text-[var(--text-primary)] mb-3">
+              {entry.data.title}
+            </h2>
+          </a>
+
+          <div class="geist-prose text-sm">
+            <Content />
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

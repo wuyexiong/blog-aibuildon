@@ -1,0 +1,47 @@
+---
+title: "设计抗幻觉的 Multi-Agent 工作流：从自由对话到确定性状态机"
+description: "为什么 90% 的全自主 Agent Demo 一进真实生产环境就会失控？总结我在自动化情报提炼与代码生成流水线中验证有效的 4 条约束原则。"
+pubDate: 2026-12-01
+tags: ["agents", "llm", "prompt-engineering"]
+category: "agent"
+featured: false
+---
+
+在过去半年里，我把大量日常重复工作（包括每日多源海外产品情报清洗、多语种结构化拆解、甚至自动化视频分镜生产）交给了多智能体（Multi-Agent）脚本。踩过无数次上下文污染与格式崩溃的坑之后，最大的体会只有一句话：**生产级 Agent 的核心不是“给模型更大自由度”，而是用确定性代码框死它的输入与输出边界。**
+
+## 1. 用窄上下文切片替代“全量历史透传”
+
+很多框架默认把每一轮工具调用的原始 HTML 或长日志原封不动塞进共享对话历史，不到 5 轮就会触发 **Lost-in-the-Middle** 退化，同时让 Token 成本呈二次方增长：
+
+$$
+C_{\text{total}} = \sum_{t=1}^{T} \left( L_{\text{sys}} + \sum_{k=1}^{t} L_{\text{turn}, k} \right) = \mathcal{O}(T^2)
+$$
+
+把每个子任务拆成**无状态或窄契约（Narrow DTO）阶段**后，上游节点只向下游传递经过 Schema 强校验的 JSON 摘要，不仅成本降为线性 $\mathcal{O}(T)$，推理准确率也会显著回升。
+
+## 2. 确定性校验与回退闭环
+
+永远不要直接信任 LLM 返回的自由文本。在我的离线蒸馏脚本里，任何一步生成都必须穿过三道硬闸门：
+
+```ts title="src/pipeline/validate-step.ts"
+export async function runStructuredStep<T>(
+  prompt: string,
+  schema: ZodSchema<T>,
+  maxRetries = 2
+): Promise<T> {
+  let lastError = '';
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const raw = await callModel(
+      attempt === 0 ? prompt : `${prompt}\n\nFix schema error:\n${lastError}`
+    );
+    const parsed = schema.safeParse(extractJson(raw));
+    if (parsed.success) return parsed.data;
+    lastError = parsed.error.message;
+  }
+  throw new Error(`Deterministic gate rejected output: ${lastError}`);
+}
+```
+
+## 3. 代码能算准的事，绝不让大模型心算
+
+无论是汇率换算、日期偏置、字符长度截断，还是 SHA-256 增量对比，一律交由纯函数脚本预先算好再注入上下文。把大模型的注意力 100% 留给它真正擅长的**跨语种语义提炼、非结构化痛点归纳与反直觉洞察**。

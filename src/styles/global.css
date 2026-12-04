@@ -1,0 +1,257 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   01 · Vercel / Geist Monochrome Zinc — Unified with vps.aibuildon.com
+   ========================================================================== */
+:root {
+  --bg-page: #fafafa;
+  --bg-card: #ffffff;
+  --bg-subtle: #f4f4f5;
+  --bg-hover: #ececee;
+  --border-subtle: #e4e4e7;
+  --border-strong: #a1a1aa;
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --accent: #09090b;
+  --accent-fg: #ffffff;
+  --accent-soft: #f4f4f5;
+  --status-ok: #10b981;
+  --radius-card: 10px;
+  --radius-ctrl: 7px;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Hiragino Sans GB", "HarmonyOS Sans", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+html.dark {
+  --bg-page: #09090b;
+  --bg-card: #111113;
+  --bg-subtle: #18181b;
+  --bg-hover: #222226;
+  --border-subtle: #27272a;
+  --border-strong: #52525b;
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --accent: #fafafa;
+  --accent-fg: #09090b;
+  --accent-soft: #1f1f23;
+  --status-ok: #34d399;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.65;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Geist Long-Form Prose (MDX / Technical Essays / Math / Tables)
+   ========================================================================== */
+.geist-prose {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.82;
+  word-break: break-word;
+}
+
+.geist-prose > * + * {
+  margin-top: 1.25rem;
+}
+
+.geist-prose h2 {
+  color: var(--text-primary);
+  font-size: 1.38rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  margin-top: 2.5rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-subtle);
+  scroll-margin-top: 5rem;
+}
+
+.geist-prose h3 {
+  color: var(--text-primary);
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  margin-top: 1.9rem;
+  margin-bottom: 0.6rem;
+  scroll-margin-top: 5rem;
+}
+
+.geist-prose p {
+  margin-top: 1.1rem;
+  margin-bottom: 1.1rem;
+}
+
+.geist-prose strong {
+  color: var(--text-primary);
+  font-weight: 650;
+}
+
+.geist-prose a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.geist-prose a:hover {
+  text-decoration-color: var(--text-primary);
+}
+
+.geist-prose ul,
+.geist-prose ol {
+  padding-left: 1.45rem;
+  margin: 1rem 0;
+}
+
+.geist-prose ul {
+  list-style-type: disc;
+}
+
+.geist-prose ol {
+  list-style-type: decimal;
+}
+
+.geist-prose li {
+  margin: 0.42rem 0;
+}
+
+.geist-prose li::marker {
+  color: var(--text-muted);
+}
+
+.geist-prose blockquote {
+  margin: 1.5rem 0;
+  padding: 0.85rem 1.15rem;
+  background-color: var(--bg-subtle);
+  border-left: 3px solid var(--text-primary);
+  border-radius: 0 8px 8px 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.geist-prose blockquote p {
+  margin: 0.35rem 0;
+}
+
+.geist-prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  padding: 0.14rem 0.38rem;
+  border-radius: 5px;
+}
+
+.geist-prose hr {
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+  margin: 2.25rem 0;
+}
+
+.geist-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.9rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  overflow: hidden;
+  display: block;
+  overflow-x: auto;
+}
+
+.geist-prose thead {
+  background-color: var(--bg-subtle);
+}
+
+.geist-prose th,
+.geist-prose td {
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+}
+
+.geist-prose th {
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.geist-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  margin: 1.5rem 0;
+}
+
+/* KaTeX overflow safety on mobile */
+.geist-prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.65rem 0;
+}
+
+/* Expressive Code spacing inside prose */
+.geist-prose .expressive-code {
+  margin: 1.4rem 0;
+}
+
+/* Mermaid diagram surface */
+.mermaid-diagram-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  display: flex;
+  justify-content: center;
+}
+
+/* Live green indicator dot */
+.live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--status-ok);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+}

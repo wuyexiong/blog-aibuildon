@@ -1,0 +1,21 @@
+{
+  "slug": "vps-directory",
+  "status": "live",
+  "featured": true,
+  "order": 2,
+  "url": "https://vps.aibuildon.com",
+  "domain": "vps.aibuildon.com",
+  "stack": ["Astro SSG", "Preact Islands", "Hono", "Cloudflare D1", "Turnstile"],
+  "metrics": {
+    "zh": "6 国语言静态直出 · 支持 6 大币种实时换算 · 0ms 页面 CPU",
+    "en": "6 locales · 660+ static pages · Multi-currency live switcher"
+  },
+  "title": {
+    "zh": "Global VPS, Clean IP & Cloud GPU",
+    "en": "Global VPS, Clean IP & Cloud GPU"
+  },
+  "summary": {
+    "zh": "面向 AI 工程与出海业务的全球高性价比 KVM 主机、双 ISP 纯净住宅 IP 与按秒计费 GPU 算力评测目录。",
+    "en": "Benchmark-driven directory of high-value global KVM VPS plans, Dual-ISP residential IPs, and per-second Cloud GPUs."
+  }
+}

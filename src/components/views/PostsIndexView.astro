@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { localePath, type Locale } from '../../i18n/config';
+import { getMessages } from '../../i18n/ui';
+import { formatIsoDate, getPostsByLocale } from '../../lib/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = getMessages(locale);
+const posts = await getPostsByLocale(locale);
+
+const tagCounts = new Map<string, number>();
+for (const p of posts) {
+  for (const tag of p.entry.data.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+  }
+}
+const sortedTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
+---
+
+<BaseLayout locale={locale} title={s.navPosts} description={s.postsHeroDesc}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-9 pb-6">
+    <header class="mb-7">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+        {s.postsHeroTitle}
+      </h1>
+      <p class="mt-2 text-sm text-[var(--text-secondary)] max-w-2xl">
+        {s.postsHeroDesc}
+      </p>
+
+      {sortedTags.length > 0 && (
+        <div class="flex flex-wrap items-center gap-1.5 mt-5" id="tagFilterBar">
+          <button
+            type="button"
+            data-tag="__all__"
+            class="tag-filter-btn active mono text-xs px-2.5 py-1 rounded-md border border-[var(--text-primary)] bg-[var(--accent)] text-[var(--accent-fg)] cursor-pointer transition"
+          >
+            {s.allTags} ({posts.length})
+          </button>
+          {sortedTags.map(([tag, count]) => (
+            <button
+              type="button"
+              data-tag={tag}
+              class="tag-filter-btn mono text-xs px-2.5 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] cursor-pointer transition"
+            >
+              #{tag} ({count})
+            </button>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <div
+      class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] divide-y divide-[var(--border-subtle)] overflow-hidden"
+      id="postsListContainer"
+    >
+      {posts.map((post) => (
+        <a
+          href={localePath(locale, `/posts/${post.slug}`)}
+          data-tags={post.entry.data.tags.join(',')}
+          class="post-row group grid grid-cols-1 sm:grid-cols-[115px_1fr_auto] items-baseline gap-2 sm:gap-6 px-5 py-5 hover:bg-[var(--bg-subtle)] transition"
+        >
+          <time
+            datetime={post.entry.data.pubDate.toISOString()}
+            class="mono tabular-nums text-xs text-[var(--text-muted)]"
+          >
+            {formatIsoDate(post.entry.data.pubDate)}
+          </time>
+
+          <div>
+            <h2 class="text-base font-semibold text-[var(--text-primary)] group-hover:underline decoration-[var(--border-strong)] underline-offset-4">
+              {post.entry.data.title}
+            </h2>
+            <p class="text-[13.5px] text-[var(--text-secondary)] mt-1.5 leading-relaxed">
+              {post.entry.data.description}
+            </p>
+            <div class="flex flex-wrap gap-1.5 mt-2.5">
+              {post.entry.data.tags.map((tag) => (
+                <span class="mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div class="mono tabular-nums text-xs text-[var(--text-muted)] sm:text-right whitespace-nowrap">
+            {post.readingMinutes} {s.minReadUnit}
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const bar = document.getElementById('tagFilterBar');
+  if (bar) {
+    const buttons = bar.querySelectorAll<HTMLButtonElement>('.tag-filter-btn');
+    const rows = document.querySelectorAll<HTMLElement>('.post-row');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.tag || '__all__';
+        buttons.forEach((b) => {
+          const isActive = b === btn;
+          b.className = isActive
+            ? 'tag-filter-btn active mono text-xs px-2.5 py-1 rounded-md border border-[var(--text-primary)] bg-[var(--accent)] text-[var(--accent-fg)] cursor-pointer transition'
+            : 'tag-filter-btn mono text-xs px-2.5 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] cursor-pointer transition';
+        });
+
+        rows.forEach((row) => {
+          if (selected === '__all__') {
+            row.style.display = '';
+          } else {
+            const tags = (row.dataset.tags || '').split(',');
+            row.style.display = tags.includes(selected) ? '' : 'none';
+          }
+        });
+      });
+    });
+  }
+</script>

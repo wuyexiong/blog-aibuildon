@@ -1,0 +1,100 @@
+---
+import { ArrowUpRight, Code2 } from 'lucide-preact';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import type { Locale } from '../../i18n/config';
+import { getMessages } from '../../i18n/ui';
+import { getLabProjects } from '../../lib/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = getMessages(locale);
+const projects = await getLabProjects();
+
+function statusLabel(status: 'live' | 'oss' | 'experiment') {
+  if (status === 'live') return s.statusLive;
+  if (status === 'oss') return s.statusOss;
+  return s.statusExp;
+}
+---
+
+<BaseLayout locale={locale} title={s.navLab} description={s.labHeroDesc}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-9 pb-6">
+    <header class="mb-8">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+        {s.labHeroTitle}
+      </h1>
+      <p class="mt-2 text-sm text-[var(--text-secondary)] max-w-2xl">
+        {s.labHeroDesc}
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {projects.map((proj) => (
+        <article class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 flex flex-col justify-between hover:border-[var(--border-strong)] transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 mono text-[11px] px-2 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                {proj.data.status === 'live' && <span class="live-dot" />}
+                <span>{statusLabel(proj.data.status)}</span>
+              </span>
+
+              {proj.data.domain && (
+                <span class="mono text-xs text-[var(--text-muted)]">{proj.data.domain}</span>
+              )}
+            </div>
+
+            <h2 class="text-lg font-bold text-[var(--text-primary)]">
+              {proj.data.title[locale]}
+            </h2>
+
+            <p class="mt-2 text-sm text-[var(--text-secondary)] leading-relaxed">
+              {proj.data.summary[locale]}
+            </p>
+
+            {proj.data.metrics && (
+              <div class="mt-3 mono text-xs text-emerald-600 dark:text-emerald-400">
+                {proj.data.metrics[locale]}
+              </div>
+            )}
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              {proj.data.stack.map((tech) => (
+                <span class="mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--text-muted)]">
+                  {tech}
+                </span>
+              ))}
+            </div>
+
+            <div class="flex items-center gap-2">
+              {proj.data.repoUrl && (
+                <a
+                  href={proj.data.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 h-7 px-2.5 rounded-md text-xs border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
+                >
+                  <Code2 size={12} />
+                  <span>{s.sourceCode}</span>
+                </a>
+              )}
+              <a
+                href={proj.data.url}
+                target={proj.data.url.startsWith('http') ? '_blank' : undefined}
+                rel={proj.data.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+                class="inline-flex items-center gap-1 h-7 px-3 rounded-md text-xs font-semibold bg-[var(--accent)] text-[var(--accent-fg)] hover:opacity-90 transition"
+              >
+                <span>{s.visitLive}</span>
+                <ArrowUpRight size={12} />
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

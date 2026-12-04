@@ -1,0 +1,73 @@
+---
+title: "零成本运行全球多语言 AI 站点：我的 Cloudflare $0 FinOps 架构实战"
+description: "复盘 radar.aibuildon.com、vps.aibuildon.com 与当前博客如何通过动静剥离、离线 LLM 蒸馏与静态搜索索引，实现除域名外 $0.00/月的全球边缘部署。"
+pubDate: 2026-12-05
+tags: ["cloudflare", "astro", "finops", "ai-infra"]
+category: "architecture"
+featured: true
+---
+
+import FinOpsQuotaSimulator from '../../../components/islands/FinOpsQuotaSimulator';
+import MermaidDiagram from '../../../components/MermaidDiagram.astro';
+
+> **TL;DR**：独立开发者做 AI 内容与工具矩阵时，最怕项目还没验证变现，每月先背上几十美金的托管数据库、全量 SSR 与动态 OG 图片渲染账单。把重计算 100% 移入离线 CI，线上坚持 **Static Assets First**，就能在 Cloudflare 免费层跑出极速且抗突发流量的全球产品矩阵。
+
+在相继上线 [AI Founder Radar](https://radar.aibuildon.com) 和 [Global VPS Directory](https://vps.aibuildon.com) 之后，我决定用同样克制的工程哲学搭建 `blog.aibuildon.com`——平时把我研究的 AI 技术、实验组件与独立开发复盘全部沉淀在这里。
+
+## 1. 动静剥离：前店与后厂的彻底解耦
+
+很多全栈模板默认把「数据抓取、多语言转换、Markdown 编译、全文检索」全塞进线上服务器运行时。一旦某篇文章被分享到 Hacker News 或 X，瞬间并发就会击穿免费层 CPU 或数据库行读上限。
+
+在这套 `$0 FinOps` 体系下，数据流严格遵循**离线后厂生产、边缘前店直出**：
+
+<MermaidDiagram
+  chart={`flowchart LR
+    A["本地 / GitHub Actions 离线构建"] --> B["MDX + KaTeX + Expressive Code 编译"]
+    A --> C["SHA-256 增量中译英校验"]
+    B --> D["Pagefind 静态分词索引生成"]
+    D --> E["Cloudflare Workers Static Assets"]
+    E --> F["全球边缘节点 0ms Worker CPU 直出"]`}
+  caption="图 1：blog.aibuildon.com 零运行时开销的构建与分发流水线"
+/>
+
+## 2. 算清免费额度账本（可交互模拟）
+
+当页面请求由 **Cloudflare Workers Static Assets** 直接响应时，动态 Worker 的每日有效扣费请求数 $R_{\text{worker}}$ 与日均页面浏览量 $V_{\text{daily}}$ 满足：
+
+$$
+R_{\text{worker}} = V_{\text{daily}} \times (1 - \eta_{\text{static}})
+$$
+
+在本博客纯静态模式下，$\eta_{\text{static}} = 1.0$，意味着 $R_{\text{worker}} \equiv 0$。你可以拖动下方内嵌的 **Preact 交互孤岛组件**，对比不同日均流量下的真实配额与月度成本差异：
+
+<FinOpsQuotaSimulator client:visible locale="zh" />
+
+## 3. 核心配置：纯静态 Assets 路由
+
+在 `wrangler.jsonc` 中，如果首期不需要动态 API，甚至无需声明 `main` 入口脚本，直接将 `./dist` 交给 Cloudflare 边缘资产引擎托管：
+
+```jsonc title="wrangler.jsonc" {10-13}
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "blog-aibuildon",
+  "compatibility_date": "2026-11-29",
+  "routes": [
+    { "pattern": "blog.aibuildon.com", "custom_domain": true }
+  ],
+  // 100% 静态直出：不消耗每日 10 万次动态 Worker 请求额度
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
+```
+
+未来如果要在某篇博客里接入需要服务端密钥的在线 AI Demo，只需局部挂载 `run_worker_first: ["/api/*"]`，其余 99.9% 的静态阅读与静态搜索依然保持 **$0 零损耗**。
+
+## 4. 面向 AI 时代的双面输出（Human + LLM）
+
+技术博客的读者已经不只是人类浏览器，还包括读者的本地 Coding Agent 与各类 AI 搜索引擎：
+
+1. **一键复制纯净 Markdown**：每篇文章顶部内置 `.md` 镜像直链与复制按钮，方便直接粘贴给大模型做二次探讨。
+2. **原生 `llms.txt` 索引**：构建期自动汇总全站中英文语料，零额外维护成本提升 AI 引用率。
+3. **零数据库评论（Giscus）**：利用 GitHub Discussions 承载技术交流，既天然隔离垃圾广告脚本，又做到了 **0 行数据库读写消耗**。

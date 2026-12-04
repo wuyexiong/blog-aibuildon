@@ -1,0 +1,16 @@
+---
+import NoteDetailView from '../../../components/views/NoteDetailView.astro';
+import { getNotesByLocale } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const notes = await getNotesByLocale('en');
+  return notes.map((item) => ({
+    params: { slug: item.slug },
+    props: { entry: item.entry },
+  }));
+}
+
+const { entry } = Astro.props;
+---
+
+<NoteDetailView locale="en" entry={entry} />

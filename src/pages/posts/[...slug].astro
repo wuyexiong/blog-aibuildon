@@ -1,0 +1,20 @@
+---
+import PostDetailView from '../../components/views/PostDetailView.astro';
+import { getPostsByLocale } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPostsByLocale('zh');
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: {
+      entry: post.entry,
+      slug: post.slug,
+      hasAlternate: post.hasAlternate,
+    },
+  }));
+}
+
+const { entry, slug, hasAlternate } = Astro.props;
+---
+
+<PostDetailView locale="zh" entry={entry} slug={slug} hasAlternate={hasAlternate} />

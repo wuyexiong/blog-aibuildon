@@ -1,0 +1,21 @@
+{
+  "slug": "blog-aibuildon",
+  "status": "oss",
+  "featured": true,
+  "order": 3,
+  "url": "https://blog.aibuildon.com",
+  "domain": "blog.aibuildon.com",
+  "stack": ["Astro 6", "MDX", "Expressive Code", "KaTeX", "Pagefind", "Giscus"],
+  "metrics": {
+    "zh": "100% 静态边缘托管 · 内置 .md 镜像与 llms.txt · 0 后端依赖",
+    "en": "100% Static Assets · Built-in .md twins & llms.txt · Zero DB"
+  },
+  "title": {
+    "zh": "AI Build On · Lab & Blog",
+    "en": "AI Build On · Lab & Blog"
+  },
+  "summary": {
+    "zh": "当前你正在浏览的数字实验室：沉淀 AI 研究长文、内嵌交互实验组件与日常工程踩坑速记。",
+    "en": "This digital lab: bilingual AI engineering essays, interactive Preact islands, and field notes."
+  }
+}

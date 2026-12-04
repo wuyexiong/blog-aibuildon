@@ -1,0 +1,22 @@
+{
+  "slug": "ai-founder-radar",
+  "status": "live",
+  "featured": true,
+  "order": 1,
+  "url": "https://radar.aibuildon.com",
+  "repoUrl": "https://github.com/wuyexiong/ai-founder-radar",
+  "domain": "radar.aibuildon.com",
+  "stack": ["Astro 6", "Preact", "Cloudflare D1", "GitHub Actions", "LLM Distillation"],
+  "metrics": {
+    "zh": "每日 2 次自动扫描海外 8 大信源 · 4 语同步归档 · $0/月运维",
+    "en": "Twice-daily 8-source ingestion · 4 locales · $0/mo infra"
+  },
+  "title": {
+    "zh": "AI Founder Radar",
+    "en": "AI Founder Radar"
+  },
+  "summary": {
+    "zh": "专为出海独立开发者打造的每日 5 分钟商业信号雷达，自动过滤大厂通稿，提炼真实 MRR 变现产品与高付费意愿痛点。",
+    "en": "5-minute daily commercial intelligence for solo founders: verified MRR Micro-SaaS launches, IAP winners, and high-intent buyer pain points."
+  }
+}
